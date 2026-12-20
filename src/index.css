@@ -1,0 +1,16 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html, body, #root { height: 100%; }
+body { @apply bg-page text-ink font-sans antialiased; }
+h1, h2, h3, h4 { @apply font-display; letter-spacing: -0.01em; }
+
+@layer components {
+  .card { @apply bg-white border border-line rounded-2xl shadow-card; }
+  .input { @apply w-full h-11 rounded-xl border border-line bg-white px-3.5 text-[15px] text-ink placeholder:text-ink-400 outline-none focus:border-brand focus:ring-2 focus:ring-brand/15 transition; }
+  .label { @apply block text-sm font-semibold text-ink mb-1.5; }
+  .link { @apply text-brand font-semibold hover:underline; }
+}
+.scrollbar-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+.scrollbar-thin::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9px; }
