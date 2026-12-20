@@ -26,7 +26,12 @@ export default function Conventions() {
   const { profile } = useAuth()
   const toast = useToast()
   const isCompany = profile.role === 'entreprise'
-  const myStep = isCompany ? 'a_signer' : 'attente_ecole'
+  const isStudent = profile.role === 'etudiant'
+  const signs = isCompany || isStudent
+  const myStep = isCompany ? 'a_signer' : isStudent ? 'attente_etudiant' : 'attente_ecole'
+  const actLabel = signs ? 'Signer' : 'Viser'
+  const todoLabel = signs ? 'À signer' : 'À viser'
+  const waitLabel = isCompany ? 'En attente école / étudiant' : isStudent ? 'En attente entreprise / école' : 'En attente entreprise / étudiant'
   const [list, setList] = useState(null)
   const [tab, setTab] = useState('all')
   const [act, setAct] = useState(null)
@@ -42,7 +47,7 @@ export default function Conventions() {
   const count = (s) => list.filter((c) => s.includes(c.status)).length
   const tabs = [
     { value: 'all', label: 'Toutes', count: list.length },
-    { value: myStep, label: isCompany ? 'À signer' : 'À viser', count: count([myStep]) },
+    { value: myStep, label: todoLabel, count: count([myStep]) },
     { value: 'wait', label: 'En cours', count: list.filter((c) => !['signee', 'refusee', myStep].includes(c.status)).length },
     { value: 'signee', label: 'Signées', count: count(['signee']) },
   ]
@@ -54,7 +59,7 @@ export default function Conventions() {
     const { error } = await supabase.rpc('sign_convention', { p_id: act.id })
     setBusy(false); setAct(null)
     if (error) return toast(error.message, 'error')
-    toast(isCompany ? "Convention signée. L'école a été prévenue." : "Convention visée. L'étudiant peut maintenant signer."); load()
+    toast(isCompany ? "Convention signée. L'école a été prévenue." : isStudent ? 'Convention signée ! Votre stage est confirmé.' : "Convention visée. L'étudiant peut maintenant signer."); load()
   }
   const saveDetails = async () => {
     setBusy(true)
@@ -63,19 +68,19 @@ export default function Conventions() {
     if (error) return toast(error.message, 'error')
     setEdit(null); toast('Convention mise à jour'); load()
   }
-  const canEdit = (c) => (isCompany ? c.status === 'a_signer' : ['a_signer', 'attente_ecole'].includes(c.status))
+  const canEdit = (c) => (isStudent ? false : isCompany ? c.status === 'a_signer' : ['a_signer', 'attente_ecole'].includes(c.status))
 
   return (
     <>
       <PageHeader title="Conventions de stage" subtitle="Circuit de signature : Entreprise → École → Étudiant" actions={<BellButton />} />
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 mb-6">
-        <Stat icon={isCompany ? PenLine : Stamp} label={isCompany ? 'À signer' : 'À viser'} value={count([myStep])} tone="#D97706" />
-        <Stat icon={Clock} label={isCompany ? 'En attente école / étudiant' : 'En attente entreprise / étudiant'} value={list.filter((c) => !['signee', 'refusee', myStep].includes(c.status)).length} tone="#2563EB" />
+        <Stat icon={signs ? PenLine : Stamp} label={todoLabel} value={count([myStep])} tone="#D97706" />
+        <Stat icon={Clock} label={waitLabel} value={list.filter((c) => !['signee', 'refusee', myStep].includes(c.status)).length} tone="#2563EB" />
         <Stat icon={CheckCircle2} label="Signées" value={count(['signee'])} tone="#16A34A" />
       </div>
       <div className="mb-5"><Tabs tabs={tabs} value={tab} onChange={setTab} /></div>
       <Card className="overflow-hidden mb-6">
-        {!shown.length ? <Empty icon={FileCheck2} title="Aucune convention" text={isCompany ? 'Une convention est créée automatiquement quand vous acceptez une candidature.' : "Les conventions de vos étudiants apparaîtront ici après signature de l'entreprise."} /> : (
+        {!shown.length ? <Empty icon={FileCheck2} title="Aucune convention" text={isCompany ? 'Une convention est créée automatiquement quand vous acceptez une candidature.' : isStudent ? "Votre convention apparaîtra ici dès qu'une entreprise acceptera votre candidature." : "Les conventions de vos étudiants apparaîtront ici après signature de l'entreprise."} /> : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead><tr className="bg-slate-50 text-[11px] font-bold text-ink-500 uppercase tracking-wide text-left"><th className="px-6 py-3">Stagiaire</th><th className="px-3">{isCompany ? 'Offre' : 'Entreprise · Poste'}</th><th className="px-3">Circuit entr. → école → étud.</th><th className="px-3">Statut</th><th className="px-6 text-right">Action</th></tr></thead>
@@ -87,7 +92,7 @@ export default function Conventions() {
                     <td className="px-3"><Circuit c={c} /></td>
                     <td className="px-3"><StatusBadge map={CONV_STATUS} value={c.status} /></td>
                     <td className="px-6 text-right" onClick={(e) => e.stopPropagation()}>
-                      {c.status === myStep ? <Button size="sm" icon={isCompany ? PenLine : Stamp} onClick={() => setAct(c)}>{isCompany ? 'Signer' : 'Viser'}</Button>
+                      {c.status === myStep ? <Button size="sm" icon={signs ? PenLine : Stamp} onClick={() => setAct(c)}>{actLabel}</Button>
                         : <button onClick={() => conventionPdf(c)} className="text-brand font-semibold text-[13px]">{c.status === 'signee' ? 'Télécharger' : 'Aperçu PDF'}</button>}
                     </td>
                   </tr>
@@ -108,9 +113,9 @@ export default function Conventions() {
           </div>
         </Card>
       )}
-      <Confirm open={!!act} onClose={() => setAct(null)} onConfirm={doSign} loading={busy} icon={isCompany ? PenLine : Stamp} confirmLabel={isCompany ? 'Signer' : 'Viser'}
-        title={isCompany ? 'Signer la convention' : 'Viser la convention'}
-        text={isCompany ? `Vous allez signer électroniquement la convention de stage de ${act?.student?.full_name} (${act?.offer?.title}). Cette action est définitive.` : `Vous allez apposer le visa de l'établissement sur la convention de stage de ${act?.student?.full_name} chez ${act?.company?.name}.`} />
+      <Confirm open={!!act} onClose={() => setAct(null)} onConfirm={doSign} loading={busy} icon={signs ? PenLine : Stamp} confirmLabel={actLabel}
+        title={signs ? 'Signer la convention' : 'Viser la convention'}
+        text={isStudent ? `Vous allez signer électroniquement votre convention de stage chez ${act?.company?.name} (${act?.offer?.title}). Cette action est définitive.` : isCompany ? `Vous allez signer électroniquement la convention de stage de ${act?.student?.full_name} (${act?.offer?.title}). Cette action est définitive.` : `Vous allez apposer le visa de l'établissement sur la convention de stage de ${act?.student?.full_name} chez ${act?.company?.name}.`} />
       <Modal open={!!edit} onClose={() => setEdit(null)} title="Compléter la convention" icon={Pencil}
         footer={<><Button variant="outline" onClick={() => setEdit(null)}>Annuler</Button><Button loading={busy} onClick={saveDetails}>Enregistrer</Button></>}>
         {edit && (isCompany ? (
