@@ -84,6 +84,8 @@ export default function App() {
               <Route path="/etudiant/recherche" element={<Search />} />
               <Route path="/etudiant/offres/:id" element={<OfferDetail />} />
               <Route path="/etudiant/candidatures" element={<MyApplications />} />
+
+              <Route path="/etudiant/conventions" element={<Conventions />} />
               <Route path="/etudiant/favoris" element={<Favorites />} />
               <Route path="/etudiant/academy" element={<Academy inApp />} />
               <Route path="/etudiant/profil" element={<StudentProfile />} />
