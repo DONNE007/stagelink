@@ -81,12 +81,12 @@ export function PublicLayout() {
 // ---------------- Espaces connectés ----------------
 const MENUS = {
   etudiant: [
-    ['/etudiant', 'Tableau de bord', LayoutGrid, true], ['/etudiant/recherche', 'Rechercher', Search], ['/etudiant/candidatures', 'Mes candidatures', FileText],
+    ['/etudiant', 'Tableau de bord', LayoutGrid, true], ['/etudiant/recherche', 'Rechercher', Search], ['/etudiant/candidatures', 'Mes candidatures', FileText], ['/etudiant/conventions', 'Conventions', FileCheck2],
     ['/etudiant/favoris', 'Favoris', Bookmark], ['/etudiant/academy', 'Academy', BookOpen], ['/messages', 'Messages', MessageSquare, false, 'messages'],
     ['/notifications', 'Notifications', Bell, false, 'notifs'], ['/etudiant/profil', 'Mon profil', User], ['/parametres', 'Paramètres', Settings],
   ],
   entreprise: [
-    ['/entreprise', 'Tableau de bord', LayoutGrid, true], ['/entreprise/offres', 'Mes offres', Briefcase], ['/entreprise/offres/nouvelle', 'Publier une offre', PlusCircle],
+    ['/entreprise', 'Tableau de bord', LayoutGrid, true], ['/entreprise/offres', 'Mes offres', Briefcase, true], ['/entreprise/offres/nouvelle', 'Publier une offre', PlusCircle],
     ['/entreprise/candidatures', 'Candidatures', Users], ['/entreprise/conventions', 'Conventions', FileCheck2], ['/messages', 'Messages', MessageSquare, false, 'messages'],
     ['/notifications', 'Notifications', Bell, false, 'notifs'], ['/entreprise/profil', 'Profil entreprise', Building2], ['/parametres', 'Paramètres', Settings],
   ],
